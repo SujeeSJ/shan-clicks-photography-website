@@ -139,7 +139,7 @@ function sc_setup_step( $i ) {
 		if ( ! sc_seed_find( $f ) ) {
 			$tmp = wp_tempnam( $f );
 			copy( SC_DIR . "seed/$f.webp", $tmp );
-			$id = media_handle_sideload( array( 'name' => "shan-clicks-$f.webp", 'tmp_name' => $tmp ), 0 );
+			$id = media_handle_sideload( array( 'name' => "shan-clicks-$f-" . strtolower( wp_generate_password( 6, false ) ) . '.webp', 'tmp_name' => $tmp ), 0 );
 			if ( is_wp_error( $id ) ) {
 				return $id;
 			}

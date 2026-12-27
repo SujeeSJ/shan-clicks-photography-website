@@ -137,8 +137,13 @@ add_filter( 'image_editor_output_format', function ( $map ) {
 	return array_merge( $map, array( 'image/jpeg' => 'image/webp', 'image/png' => 'image/webp' ) );
 } );
 add_filter( 'wp_editor_set_quality', function () {
-	return 80;
+	return 72;
 } );
 add_filter( 'big_image_size_threshold', function () {
-	return 2000;
+	return 1600;
+} );
+/* The full photo is 1600 pixels at most, so these near copies only waste space. */
+add_filter( 'intermediate_image_sizes_advanced', function ( $sizes ) {
+	unset( $sizes['1536x1536'], $sizes['2048x2048'] );
+	return $sizes;
 } );

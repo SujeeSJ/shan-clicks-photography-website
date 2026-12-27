@@ -4,6 +4,7 @@ WordPress website for Shan Clicks Photography, Trincomalee.
 
 - `shan-clicks-theme/`: the design
 - `shan-clicks-core/`: plugin with galleries, services, prices, booking form, search descriptions, security and first-time setup
+- New installs start hidden (Coming soon page). Open the site in Shan Clicks > Open or hide the website
 - `docs/owner-guide.html`: how to run the site and put it online
 - `Quotation-template.docx`: quotation with blank amounts
 - `tools/build.sh`: makes the two ZIP files to upload to WordPress

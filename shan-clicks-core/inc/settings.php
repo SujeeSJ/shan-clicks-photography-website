@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Every editable value with its starting content. */
 function sc_defaults() {
 	return array(
+		'hidden'       => 1,
 		'address'      => 'No. 27 Sivapuri, Trincomalee, Sri Lanka',
 		'phone1'       => '+94 75 680 7296',
 		'phone2'       => '+94 72 680 7296',
@@ -111,6 +112,9 @@ function sc_sanitize( $in ) {
 				if ( '' !== trim( $v ) && '' === $out[ $k ] && function_exists( 'add_settings_error' ) ) {
 					add_settings_error( 'sc_settings', 'map', 'The map code was not saved. In Google Maps use Share, then Embed a map, and paste that code.' );
 				}
+				break;
+			case 'hidden':
+				$out[ $k ] = empty( $v ) ? 0 : 1;
 				break;
 			case 'palette':
 				$out[ $k ] = 'gold' === $v ? 'gold' : 'red';
@@ -232,7 +236,7 @@ function sc_rate_row( $i, $r ) {
 }
 
 function sc_settings_page() {
-	$tabs = array( 'contact' => 'Contact details', 'prices' => 'Packages and prices', 'look' => 'Home page and colours', 'email' => 'Email delivery' );
+	$tabs = array( 'contact' => 'Contact details', 'prices' => 'Packages and prices', 'look' => 'Home page and colours', 'email' => 'Email delivery', 'public' => 'Open or hide the website' );
 	$tab  = isset( $_GET['tab'], $tabs[ $_GET['tab'] ] ) ? sanitize_key( $_GET['tab'] ) : 'contact'; // phpcs:ignore WordPress.Security.NonceVerification
 	echo '<div class="wrap sc-wrap"><h1>Website settings</h1>';
 	settings_errors( 'sc_settings' );
@@ -265,6 +269,12 @@ function sc_settings_page() {
 		sc_field( 'wa_message', 'WhatsApp booking message', 'Customers see this text already typed when they press a WhatsApp button.', 'area' );
 		sc_field( 'keep_months', 'Delete old enquiries after (months)', 'This must match the privacy policy page.', 'number' );
 		echo '</table>';
+	} elseif ( 'public' === $tab ) {
+		echo '<table class="form-table"><tr><th>Who can see the website</th><td><fieldset>';
+		foreach ( array( 1 => 'Hidden. Visitors see a Coming soon page. You see the full website while you are logged in.', 0 => 'Open. Everyone can see the website, and Google can list it.' ) as $k => $l ) {
+			echo '<label class="sc-pal"><input type="radio" name="sc_settings[hidden]" value="' . (int) $k . '" ' . checked( (int) sc_get( 'hidden' ), $k, false ) . '> ' . esc_html( $l ) . '</label>';
+		}
+		echo '</fieldset><p class="description">Before you open it, make sure that every client in the photos has agreed, and a parent for each child.</p></td></tr></table>';
 	} elseif ( 'prices' === $tab ) {
 		echo '<h2>Packages</h2><p>An empty price shows as "Ask for price". Put each included item on its own line.</p><table class="widefat sc-rows"><thead><tr><th>Name</th><th>Price</th><th>What is included</th><th></th><th></th></tr></thead><tbody>';
 		echo '<input type="hidden" name="sc_settings[packages][x][name]" value="">';
