@@ -1,0 +1,40 @@
+const {chromium}=require('playwright');const fs=require('fs');
+const U='http://127.0.0.1:8099',S=(process.env.SC_TMP||'/tmp/shan-clicks')+'/';
+let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n+(x?'  '+x:''))};
+const mails=()=>fs.readdirSync(S+'mail');
+(async()=>{const b=await chromium.launch();
+const run=async(name,fn,opt={})=>{const c=await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',...opt});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));try{await fn(p,c)}catch(e){ok(name+' crashed',false,e.message.split('\n')[0])}ok(name+': no script errors',!er.length,er.join('|'));await c.close()};
+const fill=async(p,o={})=>{const d={name:"Test O'Brien <b>x</b>",phone:'077 123 4567',email:'guest@example.test',place:'Uppuveli',message:'Line one\nLine two & more',...o};for(const k in d)await p.fill('#f-'+k,d[k]);await p.selectOption('#f-event','Wedding Photography');await p.fill('#f-date','2027-02-14')};
+await Promise.all([
+run('links',async p=>{const seen=new Set();let wa=0;
+ for(const u of ['/','/portfolio/','/portfolio/hindu-weddings/','/services-packages/','/albums-frames/','/about-contact/','/privacy-policy/']){await p.goto(U+u);
+  const l=await p.$$eval('a[href]',a=>a.map(x=>x.href));const w=l.filter(h=>h.includes('wa.me'));wa+=w.length;
+  const good=w.every(h=>/^https:\/\/wa\.me\/(94756807296|94726807296)\?text=.{20,}/.test(h));ok('WhatsApp links on '+u,w.length>0&&good,w.length+' links');
+  l.filter(h=>h.startsWith(U)).forEach(h=>seen.add(h));
+  const m=await p.evaluate(()=>({t:document.title.length,d:(document.querySelector('meta[name=description]')||{}).content||'',c:!!document.querySelector('link[rel=canonical]'),og:!!document.querySelector('meta[property="og:image"]')}));ok('SEO '+u,m.t>10&&m.t<75&&m.d.length>60&&m.d.length<=170&&m.c&&m.og,`title ${m.t}, desc ${m.d.length}`)}
+ let dead=[];for(const h of seen){const r=await p.request.get(h);if(r.status()!==200)dead.push(h+r.status());const id=h.split('#')[1];if(id&&!h.includes('.webp')){const t=await r.text();if(!t.includes(`id="${id}"`))dead.push('no anchor '+h)}}ok('all inside links work',!dead.length,seen.size+' checked '+dead.join(' '));
+ await p.goto(U);const h=await p.getAttribute('.float','href');ok('prefilled message',decodeURIComponent(h).includes('\n\nName:\nEvent type:\nEvent date:\nLocation:'),JSON.stringify(decodeURIComponent(h.split('text=')[1])));
+ const ld=JSON.parse(await p.textContent('script[type="application/ld+json"]'));ok('business data for Google',ld.telephone.length===2&&ld.address.addressLocality==='Trincomalee');
+ await p.goto(U+'/services-packages/');const k=await p.getAttribute('.packs a.btn','href');ok('package in message',decodeURIComponent(k).includes('Location:\nPackage: Photography'))}),
+run('viewer',async p=>{await p.goto(U+'/portfolio/');await p.click('[data-f="birthdays"]');const n=await p.$$eval('.grid a',a=>a.filter(x=>!x.hidden).length);ok('filter birthdays',n===4,n+'');ok('filter in address',p.url().endsWith('#birthdays'));
+ await p.click('.grid a:not([hidden])');await p.waitForTimeout(500);ok('viewer opens',await p.$eval('.lb',d=>d.open)&&(await p.textContent('.lb .c'))==='1 of 4');const w=await p.$eval('.lb figure img',i=>i.naturalWidth);ok('full-size photo',w===2000,w+'px');
+ await p.keyboard.press('ArrowRight');ok('arrow key',(await p.textContent('.lb .c'))==='2 of 4');await p.waitForTimeout(500);await p.screenshot({path:S+'t_lb.png'});await p.keyboard.press('Escape');ok('Escape closes and returns focus',await p.evaluate(()=>!document.querySelector('.lb').open&&document.activeElement.closest('.grid')!==null));
+ await p.goto(U+'/portfolio/#newborns');ok('shared filter link',await p.$$eval('.grid a',a=>a.filter(x=>!x.hidden).length)===3)}),
+run('menu',async p=>{await p.goto(U);await p.click('.burger');ok('phone menu opens',await p.isVisible('#nav a:text("Albums & Frames")'));await p.click('.more >> nth=0');ok('submenu opens',await p.isVisible('#nav li li a:text("Hindu weddings")'));await p.waitForTimeout(300);await p.screenshot({path:S+'t_menu.png'});await p.keyboard.press('Escape');ok('Escape closes menu',!(await p.isVisible('#nav')))},{viewport:{width:390,height:844}}),
+run('hero',async p=>{await p.goto(U);await p.click('.dots button >> nth=2');await p.waitForTimeout(1500);ok('hero photo 3',await p.$eval('.slide.on img',(i)=>i.complete&&i.naturalWidth>0));await p.screenshot({path:S+'t_hero3.png'})}),
+(async()=>{await run('form',async p=>{const n0=mails().length;await p.goto(U+'/about-contact/?package=Photography%20and%20video#contact');ok('package chosen from link',(await p.inputValue('#f-package'))==='Photography and video');
+ await p.click('#booking-form button');ok('empty form is stopped',(await p.textContent('#form-note'))==='');
+ await fill(p);await p.click('#booking-form button');await p.waitForTimeout(300);ok('no consent, not sent',mails().length===n0);
+ await p.check('#f-consent');await p.click('#booking-form button');await p.waitForSelector('.note.ok');await p.waitForTimeout(500);const m=mails().slice(n0);ok('one email made',m.length===1);const t=m[0]?fs.readFileSync(S+'mail/'+m.sort().pop(),'utf8'):'';ok('email content',t.includes('shanclicks97@gmail.com')&&t.includes('Reply-To: guest@example.test')&&t.includes('wa.me/94771234567')&&t.includes('Uppuveli'));ok('no HTML in email',!t.includes('<b>'));ok('form cleared',(await p.inputValue('#f-name'))==='');
+ await fill(p,{phone:'12'});await p.check('#f-consent');await p.click('#booking-form button');await p.waitForSelector('.note.bad');ok('short phone refused',(await p.textContent('#form-note')).includes('phone number'));
+ await fill(p);await p.check('#f-consent');await p.evaluate(()=>document.querySelector('[name=website]').value='spam');const n1=mails().length;await p.click('#booking-form button');await p.waitForSelector('.note.ok');ok('robot entry dropped',mails().length===n1);
+ for(let i=0;i<5;i++){await fill(p,{phone:'0711111111'});await p.check('#f-consent');await p.evaluate(()=>document.querySelector('[name=website]').value='');await Promise.all([p.waitForResponse(r=>r.url().includes('admin-post')),p.click('#booking-form button')]);await p.waitForTimeout(100)}
+ await fill(p,{phone:'0711111111'});await p.check('#f-consent');await p.click('#booking-form button');await p.waitForSelector('.note.bad');ok('sixth enquiry in an hour refused',(await p.textContent('#form-note')).includes('several'));
+ const r=await p.request.post(U+'/wp-admin/admin-post.php',{form:{action:'sc_enquiry',name:'x'},maxRedirects:0});ok('post without token refused',(r.headers().location||'').includes('enquiry=expired'))});
+ await run('form without script',async p=>{await p.goto(U+'/about-contact/');await fill(p,{phone:'0755550000'});await p.check('#f-consent');await p.click('#booking-form button');await p.waitForLoadState();ok('works without JavaScript',(await p.textContent('#form-note')).includes('Thank you'))},{javaScriptEnabled:false})})(),
+run('security',async p=>{const r=p.request;const x=await r.post(U+'/xmlrpc.php',{data:'<?xml version="1.0"?><methodCall><methodName>wp.getUsersBlogs</methodName><params/></methodCall>',headers:{'content-type':'text/xml'}});ok('xmlrpc closed',(await x.text()).includes('faultCode'));
+ ok('user list hidden',(await r.get(U+'/wp-json/wp/v2/users')).status()===404);const a=await r.get(U+'/?author=1',{maxRedirects:0});ok('author names hidden',a.status()===301&&!/author\//.test(a.headers().location),a.headers().location);const h=(await r.get(U)).headers();ok('security headers',h['x-content-type-options']==='nosniff'&&!!h['x-frame-options']);ok('version hidden',!(await (await r.get(U)).text()).includes('name="generator"'));
+ for(const u of ['/?post_type=sc_enquiry','/wp-json/wp/v2/sc_enquiry']){const t=await (await r.get(U+u)).text();ok('enquiries private '+u,!t.includes('Brien'))}
+ let st;for(let i=0;i<6;i++){st=await r.post(U+'/wp-login.php',{form:{log:'nobody',pwd:'x'+i}})}ok('login limiter message',(await st.text()).includes('Wait 15 minutes'))})
+]);
+await b.close();console.log(bad?bad+' FAILED':'ALL PASS')})()

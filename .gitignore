@@ -1,0 +1,11 @@
+# Built files
+*.zip
+Owner-guide.pdf
+node_modules/
+# Secrets
+.env*
+wp-config.php
+*.pem
+*.key
+# Client photographs: not public until the owner confirms permission
+shan-clicks-core/seed/
