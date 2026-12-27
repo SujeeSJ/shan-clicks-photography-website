@@ -14,6 +14,13 @@ add_action( 'wp_enqueue_scripts', function () {
 	};
 	wp_enqueue_style( 'shan-clicks', get_theme_file_uri( 'assets/site.css' ), array(), $v( 'assets/site.css' ) );
 	wp_enqueue_script( 'shan-clicks', get_theme_file_uri( 'assets/site.js' ), array(), $v( 'assets/site.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	$late = array( 'strategy' => 'defer', 'in_footer' => true );
+	$need = array( 'shan-clicks' );
+	foreach ( array( 'gsap', 'ScrollTrigger', 'SplitText' ) as $lib ) {
+		wp_enqueue_script( "sct-$lib", get_theme_file_uri( "assets/gsap/$lib.min.js" ), 'gsap' === $lib ? array() : array( 'sct-gsap' ), $v( "assets/gsap/$lib.min.js" ), $late );
+		$need[] = "sct-$lib";
+	}
+	wp_enqueue_script( 'sct-motion', get_theme_file_uri( 'assets/motion.js' ), $need, $v( 'assets/motion.js' ), $late );
 	wp_dequeue_style( 'global-styles' );
 	wp_dequeue_style( 'classic-theme-styles' );
 	if ( ! is_page() || ! get_queried_object() || '' === get_queried_object()->post_content ) {

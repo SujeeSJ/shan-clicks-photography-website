@@ -151,8 +151,32 @@ header.split{display:flex;flex-wrap:wrap;align-items:end;gap:14px 48px;margin-bo
 
 .js [data-in]{opacity:0;transform:translateY(26px)}.js [data-in].in{opacity:1;transform:none;transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
 .js .card.in.done{transition:transform .4s var(--ease),box-shadow .4s;transition-delay:0s}.js .card.in.done:hover{transform:translateY(-6px)}
-.hero h1 span,.hero .wrap>p,.hero .row{animation:rise .9s var(--ease) both}.hero h1 span:nth-child(2){animation-delay:.1s}.hero h1 span:nth-child(3){animation-delay:.2s}.hero h1 span:nth-child(4){animation-delay:.3s}.hero .wrap>p{animation-delay:.42s}.hero .row{animation-delay:.52s}
+.hero h1 span{animation:line .95s var(--ease) backwards;animation-delay:calc(.12s + var(--n,0)*.1s)}.hero h1 span:nth-child(2){--n:1}.hero h1 span:nth-child(3){--n:2}.hero h1 span:nth-child(4){--n:3}
+.hero h1:after{transform-origin:0 0;animation:draw .7s .75s var(--ease) backwards}
+.hero .wrap>p,.hero .row{animation:rise .7s .7s var(--ease) backwards}.hero .row{animation-delay:.8s}
+/* --py is the scroll depth, set in motion.js */.hero .slides,.hero .sh{translate:0 var(--py,0)}
+.sh.a,.sh.b{animation:cut-a .9s var(--ease) backwards}.sh.b{animation-delay:.12s}
+.sh.c{animation:cut-c 1.1s .1s var(--ease) backwards}.sh.d{animation:cut-d 1.1s var(--ease) backwards}
+.slides:before{content:"";position:absolute;inset:0;z-index:3;background:var(--dark);visibility:hidden;animation:cover 1.15s .05s cubic-bezier(.6,0,.15,1) backwards}
+.slides.run .slide{transition:none}.slide.was{opacity:1;z-index:1}.slides.run .slide.on{z-index:2;animation:wipe 1.15s cubic-bezier(.6,0,.15,1)}.slides:after{z-index:2}
+.phead h1,.phead h1+p{animation:line .85s .1s var(--ease) backwards}.phead h1+p{animation-delay:.24s}.phead:after{transform-origin:0 0;animation:draw 1s .2s var(--ease) backwards}
+.float{animation:pop .5s 1.4s var(--ease) backwards}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes line{from{transform:translateY(105%);clip-path:inset(-10% -5% 105% -5%)}to{transform:none;clip-path:inset(-10% -5% -20% -5%)}}
+@keyframes draw{from{transform:scaleX(0)}}@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.8)}}
+@keyframes cut-a{from{transform:translate(-100%,-30%)}}@keyframes cut-c{from{transform:translate(-66%,100%)}}@keyframes cut-d{from{transform:translate(100%,-100%)}}
+@keyframes cover{from{visibility:visible;clip-path:polygon(0 0,130% 0,130% 100%,-25% 100%)}to{visibility:visible;clip-path:polygon(130% 0,130% 0,105% 100%,105% 100%)}}
+@keyframes wipe{from{clip-path:polygon(130% 0,130% 0,105% 100%,105% 100%)}to{clip-path:polygon(0 0,130% 0,105% 100%,-25% 100%)}}
+.btn{position:relative;overflow:hidden}.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffff40 50%,#fff0 65%);transform:translateX(-101%)}.btn:hover:after{transform:translateX(101%);transition:transform .65s var(--ease)}
+
+.iris{background:var(--deep);color:#fff}.iris-in{position:relative;overflow:hidden;min-height:72svh;display:flex;align-items:flex-end;isolation:isolate}
+.iris-in>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2}
+.iris-in:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#000c,#0000 55%)}
+.iris .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 40px;padding-block:0 clamp(48px,7vw,88px)}.iris h2{font-size:clamp(34px,5vw,72px);max-width:13ch}
+.iris.live{height:230vh}.iris.live .iris-in{position:sticky;top:0;height:100vh;height:100svh}
+.iris svg.blades{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}.blades path{stroke:var(--hot);stroke-width:1.5;stroke-opacity:.55;stroke-linejoin:round}
+
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}.site{view-transition-name:head}.float{view-transition-name:chat}::view-transition-group(*){animation-duration:.35s}}
 
 @media(max-width:1240px){.site li a{font-size:17px;padding-inline:9px}.site .wrap{gap:14px}.logo img{width:160px}.btn.abook{padding-inline:16px}}
 @media(max-width:1100px){

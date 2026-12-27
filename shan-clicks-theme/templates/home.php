@@ -31,6 +31,14 @@ $slides = sc_get( 'hero_slides' );
 	<?php get_template_part( 'parts/services', null, array( 'home' => true ) ); ?>
 </div></section>
 
+<?php $lens = $slides[2] ?? $slides[1] ?? $slides[0] ?? 0; ?>
+<?php if ( $lens ) : ?>
+<section class="iris" aria-labelledby="iris-h"><div class="iris-in">
+	<?php echo sc_img( $lens, '100vw' ); // phpcs:ignore ?>
+	<div class="wrap wide"><h2 id="iris-h" data-still>See your day through our lens</h2><a class="btn" href="<?php echo esc_url( sc_page_url( 'portfolio' ) ); ?>"><?php echo sct_icon( 'photos' ); // phpcs:ignore ?><span>Open the portfolio</span></a></div>
+</div></section>
+<?php endif; ?>
+
 <?php
 $pick = array();
 foreach ( sc_galleries() as $g ) {

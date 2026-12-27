@@ -36,7 +36,11 @@
 	addEventListener('load', function () { var w = $('.slides'); if (w) { w.classList.add('go'); } }); // The other photos load after the page
 	var slides = $$('.slide'), dots = $$('.dots button'), at = 0, timer;
 	function go(i) {
-		slides[at].classList.remove('on'); dots[at].removeAttribute('aria-current');
+		var next = (i + slides.length) % slides.length;
+		if (next === at) { return; }
+		slides.forEach(function (s) { s.classList.remove('was'); });
+		slides[at].classList.add('was'); slides[at].classList.remove('on'); dots[at].removeAttribute('aria-current');
+		slides[at].parentNode.classList.add('run');
 		at = (i + slides.length) % slides.length;
 		slides[at].classList.add('on'); dots[at].setAttribute('aria-current', 'true');
 	}
@@ -79,13 +83,21 @@
 		$('.p', lb).style.display = $('.n', lb).style.display = list.length < 2 ? 'none' : '';
 		document.documentElement.style.overflow = 'hidden'; lb.showModal();
 	}
-	function view(i) {
+	function view(i, from) {
+		var way = i < pos ? -1 : 1;
 		pos = (i + list.length) % list.length;
 		var a = list[pos], t = $('img', a), im = new Image(), old = $$('img', lb);
-		im.alt = t ? t.alt : ''; im.width = a.dataset.w; im.height = a.dataset.h; im.style.opacity = 0;
-		im.onload = function () { im.style.opacity = 1; };
+		im.alt = t ? t.alt : ''; im.width = a.dataset.w; im.height = a.dataset.h;
+		if (t && t.currentSrc) { im.style.background = 'url("' + t.currentSrc + '") center/100% 100%'; } // The small photo shows while the large one loads
+		im.onload = function () { im.style.background = ''; };
 		im.src = a.href;
 		$('figure', lb).prepend(im);
+		if (!calm && im.animate) {
+			if (from) { // The photo grows out of the one that was pressed
+				var A = t.getBoundingClientRect(), B = im.getBoundingClientRect(), k = B.width ? A.width / B.width : 1;
+				im.animate([{ transform: 'translate(' + (A.left + A.width / 2 - B.left - B.width / 2) + 'px,' + (A.top + A.height / 2 - B.top - B.height / 2) + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.22,.7,.2,1)' });
+			} else { im.animate([{ opacity: 0, transform: 'translateX(' + way * 48 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.22,.7,.2,1)' }); }
+		}
 		old.forEach(function (o) { o.remove(); });
 		$('figcaption', lb).textContent = im.alt; $('.c', lb).textContent = (pos + 1) + ' of ' + list.length;
 		new Image().src = list[(pos + 1) % list.length].href;
@@ -96,7 +108,7 @@
 			if (!a || e.ctrlKey || e.metaKey || !window.HTMLDialogElement) { return; }
 			e.preventDefault();
 			list = $$('a', g).filter(function (x) { return !x.hidden; });
-			open(a); view(list.indexOf(a));
+			open(a); view(list.indexOf(a), a);
 		});
 	});
 	$$('[data-video]').forEach(function (a) {
@@ -144,8 +156,16 @@
 	function filter(f) {
 		var n = 0;
 		fs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === f); });
-		$$('.grid a').forEach(function (a) { a.hidden = f && a.dataset.cat !== f; if (!a.hidden) { n++; } });
+		var all = $$('.grid a'), was = all.map(function (a) { return a.hidden ? null : a.getBoundingClientRect(); });
+		all.forEach(function (a) { a.hidden = f && a.dataset.cat !== f; if (!a.hidden) { n++; } });
 		layout();
+		if (!calm && document.body.animate) { all.forEach(function (a, i) { // Photos glide to their new places
+			if (a.hidden) { return; }
+			var b = a.getBoundingClientRect(), o = was[i];
+			if (b.top > innerHeight || b.bottom < 0) { return; }
+			a.animate([o && o.top < innerHeight * 1.5 ? { transformOrigin: '0 0', transform: 'translate(' + (o.left - b.left) + 'px,' + (o.top - b.top) + 'px) scale(' + o.width / b.width + ',' + o.height / b.height + ')' } : { opacity: 0, transform: 'scale(.92)' }, { transformOrigin: o ? '0 0' : '50% 50%', opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.22,.7,.2,1)' });
+		}); }
+		if (window.ScrollTrigger) { ScrollTrigger.refresh(); }
 		$('#count').textContent = n + ' photos shown';
 	}
 	fs.forEach(function (b) { b.addEventListener('click', function () { filter(b.dataset.f); history.replaceState(null, '', b.dataset.f ? '#' + b.dataset.f : location.pathname + location.search); }); });
