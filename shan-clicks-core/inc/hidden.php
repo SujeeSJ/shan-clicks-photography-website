@@ -43,3 +43,10 @@ add_action( 'admin_notices', function () {
 add_action( 'update_option_sc_settings', function () {
 	do_action( 'litespeed_purge_all' );
 } );
+/* Browsers and the host's cache must ask for a fresh page each time. Without this the host keeps pages for a week, so new prices stay unseen and the booking form's security code runs out. Photos and other files are still cached. */
+add_action( 'send_headers', function () {
+	if ( ! headers_sent() && ! is_user_logged_in() ) {
+		header( 'Cache-Control: private, no-cache, max-age=0' );
+		header( 'Expires: Thu, 01 Jan 1970 00:00:00 GMT' );
+	}
+} );

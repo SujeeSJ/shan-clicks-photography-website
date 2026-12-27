@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Shan Clicks Core
  * Description: Contact details, packages, price lists, photo galleries, booking form, SEO and security for the Shan Clicks Photography website.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -11,7 +11,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'SC_VER', '1.1.0' );
+define( 'SC_VER', '1.1.1' );
 define( 'SC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SC_URL', plugin_dir_url( __FILE__ ) );
 foreach ( array( 'settings', 'content', 'enquiry', 'seo', 'security', 'hidden', 'setup' ) as $sc_file ) {
